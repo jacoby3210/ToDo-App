@@ -83,3 +83,7 @@ func (h *HTTPResponseHandler) PanicResponse(p any, msg string) {
 	h.log.Error(msg, zap.Error(err))
 	h.internalErrorResponse(statusCode, err, msg)
 }
+
+func (h *HTTPResponseHandler) NoContentResponse() {
+	h.rw.WriteHeader(http.StatusNoContent)
+}
