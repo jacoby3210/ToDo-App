@@ -17,6 +17,10 @@ type UsersService interface {
 		ctx context.Context,
 		user domain.User,
 	)(domain.User, error)
+	DeleteUser(
+		ctx context.Context,
+		id int,
+	) error
 	GetUsers(
 		ctx context.Context,
 		limit *int,
@@ -42,6 +46,11 @@ func (h *UsersHTTPHandler) Routes() []core_http_server.Route {
 			Handler: h.CreateUser,
 			Method: http.MethodPost,
 			Path:"/users",
+		},
+		{
+			Handler: h.DeleteUser,
+			Method: http.MethodDelete,
+			Path:"/users/{id}",
 		},
 		{
 			Handler: h.GetUsers,
