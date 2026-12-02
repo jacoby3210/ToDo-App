@@ -1,13 +1,11 @@
 package users_service
 
-import "context"
+import (
+	"context"
 
-func (s *UsersService) DeleteUser(
-	ctx context.Context,
-	id int,
-) error {
-	if err := s.usersRepository.DeleteUser(ctx, id); err != nil {
-		return err
-	}
-	return nil
+	"github.com/google/uuid"
+)
+
+func (s *UsersService) DeleteUser(ctx context.Context, id uuid.UUID) error {
+	return s.usersRepository.DeleteUser(ctx, id)
 }

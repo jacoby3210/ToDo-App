@@ -12,10 +12,10 @@ func (h *UsersHTTPHandler) DeleteUser(rw http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	log := core_logger.FromNewContext(ctx)
 	responseHandler := core_http_response.NewHTTPResponseHandler(log, rw)
-	
-	userID, err := core_http_utils.GetIntPathValue(r, "id")
+
+	userID, err := core_http_utils.GetUUIDPathValue(r, "id")
 	if err != nil {
-		responseHandler.ErrorResponse(err, "failed to get userID path value")
+		responseHandler.ErrorResponse(err, "failed to parse user ID path value")
 		return
 	}
 

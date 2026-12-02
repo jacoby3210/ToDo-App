@@ -5,47 +5,48 @@ import (
 	"errors"
 	"fmt"
 
+	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
 
 	"github.com/jacoby3210/ToDo-App/internal/core/domain"
 	core_errors "github.com/jacoby3210/ToDo-App/internal/core/errors"
 )
 
-func (s *UsersRepository) GetUser(
-	ctx context.Context,
-	id int,
-) (domain.User, error){
-	ctx, cancel := context.WithTimeout(ctx, s.pool.OpTimeout())
+func (r *UsersRepository) GetUser(ctx context.Context, id uuid.UUID) (domain.User, error) {
+	ctx, cancel := context.WithTimeout(ctx, r.pool.OpTimeout())
 	defer cancel()
 
 	query := `
-		SELECT id, version, full_name, phone_number 
-		FROM todoapp.users 
+		SELECT id, version, full_name, phone_number
+		FROM todoapp.users
 		WHERE id = $1
 	`
-	
-	row := s.pool.QueryRow(ctx, query, id)
+
+	row := r.pool.QueryRow(ctx, query, id)
 
 	var userModel UserModel
-	err := row.Scan(&userModel.ID, &userModel.Version, &userModel.FullName, &userModel.PhoneNumber)
-	if err != nil {
+	if err := row.Scan(
+		&userModel.ID,
+		&userModel.Version,
+		&userModel.FullName,
+		&userModel.PhoneNumber,
+	); err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
 			return domain.User{}, fmt.Errorf(
-				"user with id %d not found: %w",
+				"user with id %s not found: %w",
 				id,
 				core_errors.ErrNotFound,
 			)
-
 		}
 		return domain.User{}, fmt.Errorf("scan user row: %w", err)
 	}
 
-	userDomain :=domain.NewUser(
+	user := domain.NewUser(
 		userModel.ID,
 		userModel.Version,
 		userModel.FullName,
 		userModel.PhoneNumber,
 	)
 
-	return userDomain, nil
+	return user, nil
 }

@@ -13,38 +13,28 @@ import (
 
 type HTTPResponseHandler struct {
 	log *core_logger.Logger
-	rw http.ResponseWriter
+	rw  http.ResponseWriter
 }
 
 func NewHTTPResponseHandler(log *core_logger.Logger, rw http.ResponseWriter) *HTTPResponseHandler {
 	return &HTTPResponseHandler{
 		log: log,
-		rw: rw,
+		rw:  rw,
 	}
 }
 
-func (h *HTTPResponseHandler) JSONResponse(
-	responseBody any, 
-	statusCode int,
-) {
+func (h *HTTPResponseHandler) JSONResponse(responseBody any, statusCode int) {
 	h.rw.WriteHeader(statusCode)
 
 	if err := json.NewEncoder(h.rw).Encode(responseBody); err != nil {
 		h.log.Error("write HTTP response", zap.Error(err))
 	}
-
 }
 
-func (h *HTTPResponseHandler) internalErrorResponse(
-	statusCode int, 
-	err error, 
-	msg string,
-) {
-	h.rw.WriteHeader(statusCode)
-
+func (h *HTTPResponseHandler) internalErrorResponse(statusCode int, err error, msg string) {
 	response := map[string]string{
 		"message": msg,
-		"error": err.Error(),
+		"error":   err.Error(),
 	}
 
 	h.JSONResponse(response, statusCode)
@@ -53,26 +43,25 @@ func (h *HTTPResponseHandler) internalErrorResponse(
 func (h *HTTPResponseHandler) ErrorResponse(err error, msg string) {
 	var (
 		statusCode int
-		logFunc func(string, ...zap.Field)
+		logFunc    func(string, ...zap.Field)
 	)
 
 	switch {
-		case errors.Is(err, core_errors.ErrInvalidArgument):
-			statusCode = http.StatusBadRequest
-			logFunc = h.log.Warn
-		case errors.Is(err, core_errors.ErrNotFound):
-			statusCode = http.StatusNotFound
-			logFunc = h.log.Warn
-		case errors.Is(err, core_errors.ErrConflict):
-			statusCode = http.StatusConflict
-			logFunc = h.log.Warn
-		default:
-			statusCode = http.StatusInternalServerError
-			logFunc = h.log.Error
+	case errors.Is(err, core_errors.ErrInvalidArgument):
+		statusCode = http.StatusBadRequest
+		logFunc = h.log.Warn
+	case errors.Is(err, core_errors.ErrNotFound):
+		statusCode = http.StatusNotFound
+		logFunc = h.log.Warn
+	case errors.Is(err, core_errors.ErrConflict):
+		statusCode = http.StatusConflict
+		logFunc = h.log.Warn
+	default:
+		statusCode = http.StatusInternalServerError
+		logFunc = h.log.Error
 	}
 
 	logFunc(msg, zap.Error(err))
-	
 	h.internalErrorResponse(statusCode, err, msg)
 }
 

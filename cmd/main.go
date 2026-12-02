@@ -29,10 +29,12 @@ func main() {
 		os.Exit(1)
 	}
 	defer logger.Close()
-	
+
 	logger.Debug("initializing postgres connection pools")
 	pool, err := core_postgres_pool.NewConnectionPool(ctx, core_postgres_pool.NewConfigMust())
-	if err!=nil {logger.Fatal("failed to create connection pool", zap.Error(err))}
+	if err != nil {
+		logger.Fatal("failed to create connection pool", zap.Error(err))
+	}
 	defer pool.Close()
 
 	logger.Debug("initializing feature", zap.String("feature", "users"))
@@ -45,12 +47,13 @@ func main() {
 	apiVersionRouter.RegisterRoutes(usersTransportHTTP.Routes()...)
 
 	httpServer := core_http_server.NewHTTPServer(
-		core_http_server.NewConfigMust(), 
+		core_http_server.NewConfigMust(),
 		logger,
+		core_http_middleware.CORS(),
 		core_http_middleware.RequestID(),
 		core_http_middleware.Logger(logger),
-		core_http_middleware.Panic(),
 		core_http_middleware.Trace(),
+		core_http_middleware.Panic(),
 	)
 	httpServer.RegisterAPIRouters(apiVersionRouter)
 

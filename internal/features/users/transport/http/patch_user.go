@@ -3,6 +3,7 @@ package users_transport_http
 import (
 	"fmt"
 	"net/http"
+	"unicode/utf8"
 
 	"github.com/jacoby3210/ToDo-App/internal/core/domain"
 	core_logger "github.com/jacoby3210/ToDo-App/internal/core/logger"
@@ -20,24 +21,25 @@ type PatchUserRequest struct {
 func (r PatchUserRequest) Validate() error {
 	if r.FullName.Set {
 		if r.FullName.Value == nil {
-			return fmt.Errorf("FullName: can`t be NULL")
+			return fmt.Errorf("full_name cannot be null")
 		}
-		fullName := *r.FullName.Value
-		if len(fullName) < 3 || len(fullName) > 100 {
-			return fmt.Errorf("FullName: must be between 3 and 100 characters")
-		}
-	}
-	if r.PhoneNumber.Set {
-		if r.PhoneNumber.Value != nil {
-			phoneNumberLen := len([]rune(*r.PhoneNumber.Value))
-			if phoneNumberLen < 10 || phoneNumberLen > 15 {
-				return fmt.Errorf("PhoneNumber: must be between 10 and 15 characters")
-			}
+
+		fullNameLength := utf8.RuneCountInString(*r.FullName.Value)
+		if fullNameLength < 3 || fullNameLength > 100 {
+			return fmt.Errorf("full_name must contain between 3 and 100 characters")
 		}
 	}
+
+	if r.PhoneNumber.Set && r.PhoneNumber.Value != nil {
+		phoneNumberLength := utf8.RuneCountInString(*r.PhoneNumber.Value)
+		if phoneNumberLength < 10 || phoneNumberLength > 15 {
+			return fmt.Errorf("phone_number must contain between 10 and 15 characters")
+		}
+	}
+
 	return nil
 }
-	
+
 type PatchUserResponse UserDTOResponse
 
 func (h *UsersHTTPHandler) PatchUser(rw http.ResponseWriter, r *http.Request) {
@@ -45,47 +47,29 @@ func (h *UsersHTTPHandler) PatchUser(rw http.ResponseWriter, r *http.Request) {
 	log := core_logger.FromNewContext(ctx)
 	responseHandler := core_http_response.NewHTTPResponseHandler(log, rw)
 
-	userID, err := core_http_utils.GetIntPathValue(r, "id")
+	userID, err := core_http_utils.GetUUIDPathValue(r, "id")
 	if err != nil {
-		responseHandler.ErrorResponse(
-			err,
-			"failed to get user ID path value",
-		)
+		responseHandler.ErrorResponse(err, "failed to parse user ID path value")
 		return
 	}
 
 	var request PatchUserRequest
 	if err := core_http_request.DecodeAndValidateRequest(r, &request); err != nil {
-		responseHandler.ErrorResponse(
-			err, 
-			"failed to decode and validate HTTP request",
-		)
+		responseHandler.ErrorResponse(err, "failed to decode and validate HTTP request")
 		return
 	}
 
 	userPatch := userPatchFromRequest(request)
-	userDomain, err := h.usersService.PatchUser(ctx, userID, userPatch)
+	user, err := h.usersService.PatchUser(ctx, userID, userPatch)
 	if err != nil {
-		responseHandler.ErrorResponse(
-			err,
-			"failed to patch user",
-		)
+		responseHandler.ErrorResponse(err, "failed to patch user")
 		return
 	}
 
-	response := PatchUserResponse(userDTOFromDomain(userDomain))
+	response := PatchUserResponse(userDTOFromDomain(user))
 	responseHandler.JSONResponse(response, http.StatusOK)
-
-	log.Debug(
-		fmt.Sprintf(
-			"PatchUserRequest fields: \nFullName='%v', \nPhoneNumber='%v'", 
-			request.FullName, 
-			request.PhoneNumber,
-		),
-	)
-
-	rw.WriteHeader(http.StatusOK)
 }
+
 func userPatchFromRequest(request PatchUserRequest) domain.UserPatch {
 	return domain.UserPatch{
 		FullName:    request.FullName.ToDomain(),

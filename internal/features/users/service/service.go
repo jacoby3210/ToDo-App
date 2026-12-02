@@ -1,8 +1,9 @@
-﻿package users_service
+package users_service
 
 import (
 	"context"
 
+	"github.com/google/uuid"
 	"github.com/jacoby3210/ToDo-App/internal/core/domain"
 )
 
@@ -12,10 +13,10 @@ type UsersService struct {
 
 type UsersRepository interface {
 	CreateUser(ctx context.Context, user domain.User) (domain.User, error)
-	DeleteUser(ctx context.Context, id int) error
-	GetUsers(ctx context.Context, limitD *int, offset *int) ([]domain.User, error)
-	GetUser(ctx context.Context, id int) (domain.User, error)
-	PatchUser(ctx context.Context, id int, user domain.User) (domain.User, error)
+	DeleteUser(ctx context.Context, id uuid.UUID) error
+	GetUsers(ctx context.Context, limit *int, offset *int) ([]domain.User, error)
+	GetUser(ctx context.Context, id uuid.UUID) (domain.User, error)
+	PatchUser(ctx context.Context, id uuid.UUID, user domain.User) (domain.User, error)
 }
 
 func NewUsersService(usersRepository UsersRepository) *UsersService {

@@ -7,25 +7,25 @@ import (
 )
 
 type Config struct {
-	Folder string `"envconfig:FOLDER" required:"true"`
-	Level  string `"envconfig:LEVEL" required:"true"`
+	Folder string `envconfig:"FOLDER" required:"true"`
+	Level  string `envconfig:"LEVEL" required:"true"`
 }
 
 func NewConfig() (Config, error) {
 	var config Config
 
-	if err:=envconfig.Process("LOGGER", &config); err != nil {
+	if err := envconfig.Process("LOGGER", &config); err != nil {
 		return Config{}, fmt.Errorf("process logger config: %w", err)
 	}
+
 	return config, nil
 }
 
 func NewConfigMust() Config {
 	config, err := NewConfig()
 	if err != nil {
-		err = fmt.Errorf("get logger config: %w", err)
-		panic(err)
+		panic(fmt.Errorf("get logger config: %w", err))
 	}
-	
+
 	return config
 }

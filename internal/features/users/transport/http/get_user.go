@@ -10,24 +10,23 @@ import (
 
 type GetUserResponse UserDTOResponse
 
-func (h *UsersHTTPHandler) GetUser(rw http.ResponseWriter, r *http.Request)  {
+func (h *UsersHTTPHandler) GetUser(rw http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	log := core_logger.FromNewContext(ctx)
 	responseHandler := core_http_response.NewHTTPResponseHandler(log, rw)
 
-	userID, err := core_http_utils.GetIntPathValue(r, "id")
+	userID, err := core_http_utils.GetUUIDPathValue(r, "id")
 	if err != nil {
-		responseHandler.ErrorResponse(err, "failed to get userID path value 'id' path value")
+		responseHandler.ErrorResponse(err, "failed to parse user ID path value")
 		return
 	}
 
 	user, err := h.usersService.GetUser(ctx, userID)
 	if err != nil {
-		responseHandler.ErrorResponse(err, "failed to get user by id")
+		responseHandler.ErrorResponse(err, "failed to get user by ID")
 		return
 	}
 
 	response := GetUserResponse(userDTOFromDomain(user))
 	responseHandler.JSONResponse(response, http.StatusOK)
-
 }

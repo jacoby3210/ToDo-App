@@ -4,6 +4,7 @@ import (
 	"context"
 	"net/http"
 
+	"github.com/google/uuid"
 	"github.com/jacoby3210/ToDo-App/internal/core/domain"
 	core_http_server "github.com/jacoby3210/ToDo-App/internal/core/transport/http/server"
 )
@@ -13,65 +14,23 @@ type UsersHTTPHandler struct {
 }
 
 type UsersService interface {
-	CreateUser(
-		ctx context.Context,
-		user domain.User,
-	)(domain.User, error)
-	DeleteUser(
-		ctx context.Context,
-		id int,
-	) error
-	GetUsers(
-		ctx context.Context,
-		limit *int,
-		offset *int,
-	)([]domain.User, error)
-	GetUser(
-		ctx context.Context,
-		id int,
-	)(domain.User, error)
-	PatchUser(
-		ctx context.Context,
-		id int,
-		userPatch domain.UserPatch,
-	)(domain.User, error)
+	CreateUser(ctx context.Context, user domain.User) (domain.User, error)
+	DeleteUser(ctx context.Context, id uuid.UUID) error
+	GetUsers(ctx context.Context, limit *int, offset *int) ([]domain.User, error)
+	GetUser(ctx context.Context, id uuid.UUID) (domain.User, error)
+	PatchUser(ctx context.Context, id uuid.UUID, userPatch domain.UserPatch) (domain.User, error)
 }
 
-func NewUsersHTTPHandler(
-	usersService UsersService,
-) *UsersHTTPHandler {
-	return &UsersHTTPHandler{
-		usersService: usersService,
-	}
+func NewUsersHTTPHandler(usersService UsersService) *UsersHTTPHandler {
+	return &UsersHTTPHandler{usersService: usersService}
 }
 
 func (h *UsersHTTPHandler) Routes() []core_http_server.Route {
 	return []core_http_server.Route{
-		{
-			Handler: h.CreateUser,
-			Method: http.MethodPost,
-			Path:"/users",
-		},
-		{
-			Handler: h.DeleteUser,
-			Method: http.MethodDelete,
-			Path:"/users/{id}",
-		},
-		{
-			Handler: h.GetUsers,
-			Method: http.MethodGet,
-			Path:"/users",
-		},
-		{
-			Handler: h.GetUser,
-			Method: http.MethodGet,
-			Path:"/users/{id}",
-		},
-		{
-			Handler: h.PatchUser,
-			Method: http.MethodPatch,
-			Path:"/users/{id}",
-		},
+		{Handler: h.CreateUser, Method: http.MethodPost, Path: "/users"},
+		{Handler: h.DeleteUser, Method: http.MethodDelete, Path: "/users/{id}"},
+		{Handler: h.GetUsers, Method: http.MethodGet, Path: "/users"},
+		{Handler: h.GetUser, Method: http.MethodGet, Path: "/users/{id}"},
+		{Handler: h.PatchUser, Method: http.MethodPatch, Path: "/users/{id}"},
 	}
 }
-
