@@ -15,6 +15,7 @@ type UsersRepository interface {
 	DeleteUser(ctx context.Context, id int) error
 	GetUsers(ctx context.Context, limitD *int, offset *int) ([]domain.User, error)
 	GetUser(ctx context.Context, id int) (domain.User, error)
+	PatchUser(ctx context.Context, id int, user domain.User) (domain.User, error)
 }
 
 func NewUsersService(usersRepository UsersRepository) *UsersService {
