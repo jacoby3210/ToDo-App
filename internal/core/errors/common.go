@@ -1,4 +1,4 @@
-package common
+package core_errors
 
 import "errors"
 
