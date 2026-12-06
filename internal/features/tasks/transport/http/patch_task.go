@@ -1,7 +1,6 @@
 package tasks_transport_http
 
 import (
-	"fmt"
 	"net/http"
 
 	"github.com/jacoby3210/ToDo-App/internal/core/domain"
@@ -18,34 +17,9 @@ type PatchTaskRequest struct {
 	Completed   core_http_types.Nullable[bool]   `json:"completed"`
 }
 
-func (r*PatchTaskRequest) Validate() error {
-	if r.Title.Set {
-		if r.Title.Value ==nil {
-			return fmt.Errorf("Title can`t be NULL")
-		}
-
-		titleLen := len([]rune(*r.Title.Value))
-		if titleLen < 1 || titleLen > 100 {
-			return fmt.Errorf("`Title` must be between 1 and 100 symbols")
-		}
-	}
-
-	if r.Description.Set {
-		if r.Description.Value != nil {
-			descriptionLen := len(([]rune(*r.Description.Value)))
-			if descriptionLen < 1 || descriptionLen > 1000 {
-				return fmt.Errorf("`Description` must be between 1 and 1000 symbols")
-			}
-		}
-	}
-
-	if r.Completed.Set {
-		if r.Completed.Value == nil {
-			return fmt.Errorf("`Completed` can`t be NULL")
-		}
-	}
-
-	return nil
+func (r *PatchTaskRequest) Validate() error {
+	patch := taskPatchFromRequest(*r)
+	return patch.Validate()
 }
 
 

@@ -10,6 +10,9 @@ import (
 )
 
 func mapErrors(err error) error {
+	if err == nil {
+		return nil
+	}
 	const (
 		pgxViolatesForeignKeyErrorCode = "23503"
 	)
@@ -23,7 +26,7 @@ func mapErrors(err error) error {
 		case pgxViolatesForeignKeyErrorCode:
 			return core_postgres_pool.ErrViolatesForeignKey
 		default:
-			return fmt.Errorf("%v: %w", err, core_postgres_pool.ErrViolatesForeignKey)
+			return fmt.Errorf("%v: %w", err, core_postgres_pool.ErrUnknown)
 		}
 	}
 
