@@ -105,3 +105,66 @@ func (t *Task) Validate() error {
 
 	return nil
 }
+
+
+type TaskPatch struct {
+	Title       Nullable[string]
+	Description Nullable[string]
+	Completed   Nullable[bool]
+}
+
+
+func NewTaskPatch(
+	title Nullable[string],
+	description Nullable[string],
+	completed Nullable[bool],
+) TaskPatch {
+	return TaskPatch{
+		Title: title,
+		Description: description,
+		Completed: completed,
+	}
+}
+
+func (p *TaskPatch) Validate() error {
+	if !p.Title.Set && !p.Description.Set && !p.Completed.Set {
+		return fmt.Errorf("task patch must specify at least one field: %w", core_errors.ErrInvalidArgument)
+	}
+	
+	if p.Title.Set && p.Title.Value == nil {
+		return fmt.Errorf("title cannot be null: %w", core_errors.ErrInvalidArgument)
+	}
+	
+	if p.Completed.Set && p.Completed.Value == nil {
+		return fmt.Errorf("completed cannot be null: %w", core_errors.ErrInvalidArgument)
+	}
+
+	return nil
+}
+
+func (t *Task) ApplyPatch(patch TaskPatch) error {
+	if err := patch.Validate(); err != nil {
+		return err
+	}
+
+	tmp := *t
+	if patch.Title.Set {
+		tmp.Title = *patch.Title.Value
+	}
+	if patch.Description.Set {
+		tmp.Description = patch.Description.Value
+	}
+	if patch.Completed.Set && *patch.Completed.Value != tmp.Completed {
+		tmp.Completed = *patch.Completed.Value
+		tmp.CompletedAt = nil
+		if tmp.Completed {
+			completedAt := time.Now()
+			tmp.CompletedAt = &completedAt
+		}
+	}
+
+	if err := tmp.Validate(); err != nil { return err }
+
+	*t = tmp
+	return nil
+}

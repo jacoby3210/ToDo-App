@@ -37,14 +37,15 @@ func (r *TasksRepository) GetTask(ctx context.Context, taskID uuid.UUID) (domain
 	if err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
 			return domain.Task{}, fmt.Errorf(
-				"task with id %d: %w", 
-				taskID, 
+				"task with id %s not found: %w",
+				taskID,
 				core_errors.ErrNotFound,
 			)
 		}
+		return domain.Task{}, fmt.Errorf("scan task row: %w", err)
 	}
 
 	taskDomain := taskDomainFromModel(task)
-	
+
 	return taskDomain, nil
 }
