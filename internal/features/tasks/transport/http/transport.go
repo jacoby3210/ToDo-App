@@ -2,7 +2,9 @@ package tasks_transport_http
 
 import (
 	"context"
+	"net/http"
 
+	"github.com/google/uuid"
 	"github.com/jacoby3210/ToDo-App/internal/core/domain"
 	core_http_server "github.com/jacoby3210/ToDo-App/internal/core/transport/http/server"
 )
@@ -12,7 +14,8 @@ type TasksHTTPHandler struct {
 }
 
 type TasksService interface {
-	CreateTask(ctx context.Context, task domain.Task)(domain.Task, error)
+	CreateTask(ctx context.Context, task domain.Task) (domain.Task, error)
+	GetTasks(ctx context.Context, userID *uuid.UUID, limit *int, offset *int) ([]domain.Task, error)
 }
 
 func NewTasksHTTPHandler(tasksService TasksService) *TasksHTTPHandler {
@@ -24,9 +27,14 @@ func NewTasksHTTPHandler(tasksService TasksService) *TasksHTTPHandler {
 func (h *TasksHTTPHandler) Routes() []core_http_server.Route {
 	return []core_http_server.Route{
 		{
-			Method: "POST",
-			Path:   "/tasks",
+			Method:  http.MethodGet,
+			Path:    "/tasks",
+			Handler: h.GetTasks,
+		},
+		{
+			Method:  "POST",
+			Path:    "/tasks",
 			Handler: h.CreateTask,
 		},
 	}
-	}
+}
