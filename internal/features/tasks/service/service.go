@@ -13,6 +13,7 @@ type TasksService struct {
 
 type TasksRepository interface {
 	CreateTask(ctx context.Context, task domain.Task) (domain.Task, error)
+	GetTask(ctx context.Context, taskID uuid.UUID) (domain.Task, error)
 	GetTasks(ctx context.Context, userID *uuid.UUID, limit *int, offset *int) ([]domain.Task, error)
 }
 
