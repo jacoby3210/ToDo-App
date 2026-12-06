@@ -1,6 +1,9 @@
 package tasks_transport_http
 
 import (
+	"context"
+
+	"github.com/jacoby3210/ToDo-App/internal/core/domain"
 	core_http_server "github.com/jacoby3210/ToDo-App/internal/core/transport/http/server"
 )
 
@@ -9,6 +12,7 @@ type TasksHTTPHandler struct {
 }
 
 type TasksService interface {
+	CreateTask(ctx context.Context, task domain.Task)(domain.Task, error)
 }
 
 func NewTasksHTTPHandler(tasksService TasksService) *TasksHTTPHandler {
@@ -19,5 +23,10 @@ func NewTasksHTTPHandler(tasksService TasksService) *TasksHTTPHandler {
 
 func (h *TasksHTTPHandler) Routes() []core_http_server.Route {
 	return []core_http_server.Route{
-		}
+		{
+			Method: "POST",
+			Path:   "/tasks",
+			Handler: h.CreateTask,
+		},
+	}
 	}
