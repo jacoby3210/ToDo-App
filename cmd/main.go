@@ -15,6 +15,9 @@ import (
 	core_http_middleware "github.com/jacoby3210/ToDo-App/internal/core/transport/http/middleware"
 	core_http_server "github.com/jacoby3210/ToDo-App/internal/core/transport/http/server"
 
+	tasks_postgres_repository "github.com/jacoby3210/ToDo-App/internal/features/tasks/repository/postgres"
+	tasks_service "github.com/jacoby3210/ToDo-App/internal/features/tasks/service"
+	tasks_transport_http "github.com/jacoby3210/ToDo-App/internal/features/tasks/transport/http"
 	users_postgres_repository "github.com/jacoby3210/ToDo-App/internal/features/users/repository/postgres"
 	users_service "github.com/jacoby3210/ToDo-App/internal/features/users/service"
 	users_transport_http "github.com/jacoby3210/ToDo-App/internal/features/users/transport/http"
@@ -50,9 +53,16 @@ func main() {
 	usersService := users_service.NewUsersService(usersRepository)
 	usersTransportHTTP := users_transport_http.NewUsersHTTPHandler(usersService)
 
+	logger.Debug("initializing feature", zap.String("feature", "users"))
+	tasksRepository := tasks_postgres_repository.NewTasksRepository(pool)
+	tasksService := tasks_service.NewTasksService(tasksRepository)
+	tasksTransportHTTP := tasks_transport_http.NewTasksHTTPHandler(tasksService)
+	
 	logger.Debug("initializing HTTP server")
 	apiVersionRouter := core_http_server.NewAPIVersionRouter(core_http_server.ApiVersion1)
 	apiVersionRouter.RegisterRoutes(usersTransportHTTP.Routes()...)
+	apiVersionRouter.RegisterRoutes(tasksTransportHTTP.Routes()...)
+
 
 	httpServer := core_http_server.NewHTTPServer(
 		core_http_server.NewConfigMust(),
