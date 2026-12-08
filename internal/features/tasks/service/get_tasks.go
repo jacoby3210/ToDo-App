@@ -15,15 +15,26 @@ func (s *TasksService) GetTasks(
 	limit *int,
 	offset *int,
 ) ([]domain.Task, error) {
-	if limit != nil && *limit < 0 {
+	const (
+		maxLimit  = 100
+		maxOffset = 10_000
+	)
+
+	if limit == nil {
+		defaultLimit := maxLimit
+		limit = &defaultLimit
+	}
+	if *limit < 0 || *limit > maxLimit {
 		return nil, fmt.Errorf(
-			"limit must be non-negative: %w",
+			"limit must be between 0 and %d: %w",
+			maxLimit,
 			core_errors.ErrInvalidArgument,
 		)
 	}
-	if offset != nil && *offset < 0 {
+	if offset != nil && (*offset < 0 || *offset > maxOffset) {
 		return nil, fmt.Errorf(
-			"offset must be non-negative: %w",
+			"offset must be between 0 and %d: %w",
+			maxOffset,
 			core_errors.ErrInvalidArgument,
 		)
 	}
